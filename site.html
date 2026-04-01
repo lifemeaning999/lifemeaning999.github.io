@@ -1,0 +1,1843 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Главная — Создай одностраничный сайт-лонгрид на русском язык</title>
+  <meta property="og:title" content="Главная — Создай одностраничный сайт-лонгрид на русском язык">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <meta name="description" content="Философский и психологический лонгрид о смысле жизни: язык и культура, великие философы, кризисы смысла, что наполняет жизнь и как найти свой путь.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@0.469.0"></script>
+<style>
+  * { font-family: 'Inter', sans-serif; }
+
+  body {
+    background: linear-gradient(160deg, #eef2ff 0%, #ffffff 35%, #f5f3ff 60%, #fdf4ff 100%);
+    color: #1e1b4b;
+    min-height: 100vh;
+  }
+
+  /* Fade-in animation */
+  .fade-in {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.7s ease-out, transform 0.7s ease-out;
+  }
+  .fade-in.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .fade-in-delay-1 { transition-delay: 0.1s; }
+  .fade-in-delay-2 { transition-delay: 0.2s; }
+  .fade-in-delay-3 { transition-delay: 0.3s; }
+  .fade-in-delay-4 { transition-delay: 0.4s; }
+  .fade-in-delay-5 { transition-delay: 0.5s; }
+
+  /* Glass card */
+  .glass-card {
+    background: rgba(255,255,255,0.45);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.65);
+    box-shadow: 0 8px 32px rgba(79,70,229,0.08);
+    border-radius: 24px;
+  }
+  .glass-card-dark {
+    background: rgba(238,242,255,0.6);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(167,139,250,0.25);
+    box-shadow: 0 8px 40px rgba(79,70,229,0.10);
+    border-radius: 24px;
+  }
+
+  /* Header */
+  #main-header {
+    background: transparent;
+    transition: all 0.4s ease;
+  }
+  #main-header.wvibe-scrolled {
+    background: rgba(255,255,255,0.80);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 1px 24px rgba(79,70,229,0.08);
+    border-bottom: 1px solid rgba(167,139,250,0.18);
+  }
+  #main-header.wvibe-scrolled .nav-link { color: #3730a3; }
+  #main-header.wvibe-scrolled .logo-text { color: #1e1b4b; }
+
+  /* Chapter nav icons */
+  .chapter-icon {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    cursor: pointer;
+  }
+  .chapter-icon:hover {
+    transform: translateY(-6px) scale(1.05);
+    box-shadow: 0 16px 40px rgba(79,70,229,0.20);
+  }
+  .chapter-icon.active {
+    box-shadow: 0 0 0 3px rgba(99,102,241,0.4), 0 16px 40px rgba(79,70,229,0.20);
+  }
+
+  /* Philosopher tabs */
+  .phil-tab {
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border-radius: 16px;
+    padding: 14px 20px;
+    border: 1px solid rgba(255,255,255,0.6);
+    background: rgba(255,255,255,0.35);
+  }
+  .phil-tab:hover { background: rgba(255,255,255,0.6); transform: translateX(4px); }
+  .phil-tab.active {
+    background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    color: white;
+    border-color: transparent;
+    transform: translateX(8px);
+  }
+  .phil-tab.active .phil-tab-sub { color: rgba(255,255,255,0.75); }
+
+  .phil-content { display: none; }
+  .phil-content.active { display: block; }
+
+  /* FAQ accordion */
+  .faq-answer {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.5s ease, padding 0.3s ease;
+  }
+  .faq-answer.open { max-height: 600px; }
+
+  .faq-icon {
+    transition: transform 0.35s ease;
+  }
+  .faq-icon.rotated { transform: rotate(45deg); }
+
+  /* Language cards hover */
+  .lang-card {
+    transition: all 0.35s ease;
+    cursor: default;
+  }
+  .lang-card:hover {
+    transform: translateY(-4px) scale(1.02);
+    background: rgba(255,255,255,0.75) !important;
+    box-shadow: 0 20px 48px rgba(79,70,229,0.14);
+  }
+
+  /* Crisis cards */
+  .crisis-card {
+    transition: all 0.35s ease;
+  }
+  .crisis-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 24px 56px rgba(79,70,229,0.13);
+  }
+  .crisis-detail {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.5s ease;
+  }
+  .crisis-detail.open { max-height: 400px; }
+
+  /* Progress bar */
+  #read-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #4f46e5, #7c3aed, #a855f7);
+    z-index: 9999;
+    transition: width 0.1s linear;
+    border-radius: 0 2px 2px 0;
+  }
+
+  /* Chapter divider */
+  .chapter-divider {
+    width: 60px;
+    height: 3px;
+    background: linear-gradient(90deg, #4f46e5, #7c3aed);
+    border-radius: 2px;
+    margin: 0 auto 28px;
+  }
+
+  /* Gradient text */
+  .grad-text {
+    background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 60%, #a855f7 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Orb decorations */
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Quote block */
+  .quote-block {
+    border-left: 3px solid;
+    border-image: linear-gradient(180deg, #4f46e5, #a855f7) 1;
+    padding-left: 20px;
+  }
+
+  /* Tip cards */
+  .tip-card {
+    transition: all 0.3s ease;
+  }
+  .tip-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 24px 56px rgba(79,70,229,0.15);
+  }
+
+  /* Meaning source toggle */
+  .meaning-toggle {
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  .meaning-toggle:hover { background: rgba(255,255,255,0.75); }
+  .meaning-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.5s ease;
+  }
+  .meaning-body.open { max-height: 300px; }
+
+  /* Mobile menu */
+  #mobile-menu {
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(16px);
+    border-top: 1px solid rgba(167,139,250,0.2);
+  }
+
+  /* Checklist */
+  .checklist-item {
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.25s ease;
+  }
+  .checklist-item:hover { background: rgba(255,255,255,0.7); }
+  .checklist-item.checked .check-box {
+    background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    border-color: transparent;
+  }
+  .checklist-item.checked .check-box::after {
+    content: '';
+    display: block;
+    width: 6px;
+    height: 10px;
+    border: 2px solid white;
+    border-top: none;
+    border-left: none;
+    transform: rotate(45deg);
+    margin: 2px auto 0;
+  }
+  .check-box {
+    width: 22px;
+    height: 22px;
+    border: 2px solid #a5b4fc;
+    border-radius: 6px;
+    flex-shrink: 0;
+    transition: all 0.25s ease;
+  }
+
+  /* Scroll hint animation */
+  @keyframes bounce-y {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(6px); }
+  }
+  .bounce-y { animation: bounce-y 2s ease-in-out infinite; }
+
+  /* Float animation for orbs */
+  @keyframes float-slow {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-20px) scale(1.03); }
+  }
+  .float-orb { animation: float-slow 8s ease-in-out infinite; }
+  .float-orb-2 { animation: float-slow 11s ease-in-out infinite reverse; }
+  .float-orb-3 { animation: float-slow 14s ease-in-out infinite 3s; }
+
+  /* Smooth scroll */
+  html { scroll-behavior: smooth; }
+
+  /* Section bg alternating */
+  .section-alt {
+    background: linear-gradient(180deg, rgba(238,242,255,0.3) 0%, rgba(245,243,255,0.4) 100%);
+  }
+</style>
+  <style>
+html,body{overflow-x:hidden;max-width:100vw;}
+section{overflow-x:hidden;}
+</style>
+</head>
+<body>
+  <div id="read-progress" style="width:0%"></div>
+<header id="main-header" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between h-16 sm:h-18">
+      <a href="#hero" class="flex items-center gap-2.5">
+        <div class="w-9 h-9 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center shadow-lg shadow-indigo-500/20">
+          <span class="text-white font-bold text-sm">С</span>
+        </div>
+        <span class="logo-text text-base font-bold text-indigo-900 tracking-tight">Смысл жизни</span>
+      </a>
+      <nav class="hidden lg:flex items-center gap-1">
+        <a href="#chapter1" class="nav-link text-sm font-medium text-indigo-700 hover:text-indigo-500 px-3 py-2 rounded-xl hover:bg-indigo-50/60 transition-all">Гл. 1</a>
+        <a href="#chapter2" class="nav-link text-sm font-medium text-indigo-700 hover:text-indigo-500 px-3 py-2 rounded-xl hover:bg-indigo-50/60 transition-all">Гл. 2</a>
+        <a href="#chapter3" class="nav-link text-sm font-medium text-indigo-700 hover:text-indigo-500 px-3 py-2 rounded-xl hover:bg-indigo-50/60 transition-all">Гл. 3</a>
+        <a href="#chapter4" class="nav-link text-sm font-medium text-indigo-700 hover:text-indigo-500 px-3 py-2 rounded-xl hover:bg-indigo-50/60 transition-all">Гл. 4</a>
+        <a href="#chapter5" class="nav-link text-sm font-medium text-indigo-700 hover:text-indigo-500 px-3 py-2 rounded-xl hover:bg-indigo-50/60 transition-all">Гл. 5</a>
+        <a href="#conclusion" class="ml-2 px-5 py-2 bg-indigo-600 text-white text-sm font-medium rounded-xl shadow shadow-indigo-500/20 hover:bg-indigo-700 transition-all hover:scale-105">Заключение</a>
+      </nav>
+      <button class="lg:hidden p-2 rounded-xl hover:bg-indigo-50 transition-colors" aria-label="Меню">
+        <i data-lucide="menu" class="w-5 h-5 text-indigo-700"></i>
+      </button>
+    </div>
+  </div>
+  <div id="mobile-menu" class="hidden lg:hidden px-4 pb-4 pt-2">
+    <div class="flex flex-col gap-1">
+      <a href="#chapter1" class="nav-link text-sm font-medium text-indigo-700 px-4 py-3 rounded-xl hover:bg-indigo-50 transition-all">Глава 1 — Язык и культура</a>
+      <a href="#chapter2" class="nav-link text-sm font-medium text-indigo-700 px-4 py-3 rounded-xl hover:bg-indigo-50 transition-all">Глава 2 — Философы</a>
+      <a href="#chapter3" class="nav-link text-sm font-medium text-indigo-700 px-4 py-3 rounded-xl hover:bg-indigo-50 transition-all">Глава 3 — Что лишает смысла</a>
+      <a href="#chapter4" class="nav-link text-sm font-medium text-indigo-700 px-4 py-3 rounded-xl hover:bg-indigo-50 transition-all">Глава 4 — Что придаёт смысл</a>
+      <a href="#chapter5" class="nav-link text-sm font-medium text-indigo-700 px-4 py-3 rounded-xl hover:bg-indigo-50 transition-all">Глава 5 — Советы</a>
+      <a href="#conclusion" class="text-sm font-medium text-white px-4 py-3 rounded-xl bg-indigo-600 transition-all text-center mt-1">Заключение</a>
+    </div>
+  </div>
+</header>
+  <section id="hero" class="relative min-h-screen flex flex-col items-center justify-center overflow-hidden pt-16">
+  <!-- Floating orbs -->
+  <div class="orb float-orb w-72 h-72 sm:w-96 sm:h-96 bg-indigo-300/20 blur-[100px]" style="top:5%;left:-8%"></div>
+  <div class="orb float-orb-2 w-64 h-64 sm:w-80 sm:h-80 bg-purple-300/15 blur-[120px]" style="bottom:10%;right:-5%"></div>
+  <div class="orb float-orb-3 w-48 h-48 bg-violet-200/20 blur-[80px]" style="top:40%;left:50%;transform:translateX(-50%)"></div>
+
+  <div class="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28 text-center">
+
+    <!-- Badge -->
+    <div class="fade-in inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/50 backdrop-blur border border-white/60 text-indigo-700 text-sm font-medium mb-8 sm:mb-10"><span class="w-2 h-2 rounded-full bg-indigo-500 flex-shrink-0"></span>
+      Статья ученика школы "Летово" Сорокина Дмитрия</div>
+
+    <!-- Main heading -->
+    <h1 class="fade-in fade-in-delay-1 text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold leading-[1.05] tracking-tight mb-6 sm:mb-8" style="color:#1e1b4b">
+      Смысл<br>
+      <span class="grad-text">жизни</span>
+    </h1>
+
+    <!-- Subtitle -->
+    <p class="fade-in fade-in-delay-2 text-lg sm:text-xl text-gray-600 leading-relaxed max-w-2xl mx-auto mb-6">
+      Смысл жизни делает жизнь осмысленной и наполненной — он является главной причиной жить. Но что это такое и как его обрести?
+    </p>
+    <p class="fade-in fade-in-delay-3 text-base text-gray-500 leading-relaxed max-w-xl mx-auto mb-12 sm:mb-16">Все люди хотят жить не зря. В этой статье я постарался помочь любому человеку найти то,  что позволит ему сказать, что в его жизни действительно есть смысл.</p>
+
+    <!-- Chapter navigation icons -->
+    <div class="fade-in fade-in-delay-4">
+      <p class="text-sm text-indigo-400 font-medium mb-6 uppercase tracking-widest">Нажмите на главу для перехода</p>
+      <div class="grid grid-cols-3 sm:grid-cols-6 gap-3 sm:gap-4 max-w-2xl mx-auto">
+
+        <a href="#chapter1" class="chapter-icon glass-card p-4 sm:p-5 flex flex-col items-center gap-2 group">
+          <div class="w-10 h-10 bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-2xl flex items-center justify-center shadow-lg shadow-indigo-500/25 group-hover:shadow-indigo-500/40 transition-shadow">
+            <i data-lucide="globe" class="w-5 h-5 text-white"></i>
+          </div>
+          <span class="text-xs font-semibold text-indigo-800 leading-tight text-center">Язык и культура</span>
+          <span class="text-[10px] text-indigo-400">Гл. 1</span>
+        </a>
+
+        <a href="#chapter2" class="chapter-icon glass-card p-4 sm:p-5 flex flex-col items-center gap-2 group">
+          <div class="w-10 h-10 bg-gradient-to-br from-violet-500 to-purple-600 rounded-2xl flex items-center justify-center shadow-lg shadow-violet-500/25 group-hover:shadow-violet-500/40 transition-shadow">
+            <i data-lucide="book-open" class="w-5 h-5 text-white"></i>
+          </div>
+          <span class="text-xs font-semibold text-indigo-800 leading-tight text-center">Философы</span>
+          <span class="text-[10px] text-indigo-400">Гл. 2</span>
+        </a>
+
+        <a href="#chapter3" class="chapter-icon glass-card p-4 sm:p-5 flex flex-col items-center gap-2 group">
+          <div class="w-10 h-10 bg-gradient-to-br from-rose-500 to-pink-600 rounded-2xl flex items-center justify-center shadow-lg shadow-rose-500/25 group-hover:shadow-rose-500/40 transition-shadow">
+            <i data-lucide="cloud-lightning" class="w-5 h-5 text-white"></i>
+          </div>
+          <span class="text-xs font-semibold text-indigo-800 leading-tight text-center">Что лишает смысла</span>
+          <span class="text-[10px] text-indigo-400">Гл. 3</span>
+        </a>
+
+        <a href="#chapter4" class="chapter-icon glass-card p-4 sm:p-5 flex flex-col items-center gap-2 group">
+          <div class="w-10 h-10 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl flex items-center justify-center shadow-lg shadow-emerald-500/25 group-hover:shadow-emerald-500/40 transition-shadow">
+            <i data-lucide="sparkles" class="w-5 h-5 text-white"></i>
+          </div>
+          <span class="text-xs font-semibold text-indigo-800 leading-tight text-center">Что придаёт смысл</span>
+          <span class="text-[10px] text-indigo-400">Гл. 4</span>
+        </a>
+
+        <a href="#chapter5" class="chapter-icon glass-card p-4 sm:p-5 flex flex-col items-center gap-2 group">
+          <div class="w-10 h-10 bg-gradient-to-br from-amber-500 to-orange-500 rounded-2xl flex items-center justify-center shadow-lg shadow-amber-500/25 group-hover:shadow-amber-500/40 transition-shadow">
+            <i data-lucide="compass" class="w-5 h-5 text-white"></i>
+          </div>
+          <span class="text-xs font-semibold text-indigo-800 leading-tight text-center">Как найти смысл</span>
+          <span class="text-[10px] text-indigo-400">Гл. 5</span>
+        </a>
+
+        <a href="#conclusion" class="chapter-icon glass-card p-4 sm:p-5 flex flex-col items-center gap-2 group">
+          <div class="w-10 h-10 bg-gradient-to-br from-sky-500 to-blue-600 rounded-2xl flex items-center justify-center shadow-lg shadow-sky-500/25 group-hover:shadow-sky-500/40 transition-shadow">
+            <i data-lucide="sunrise" class="w-5 h-5 text-white"></i>
+          </div>
+          <span class="text-xs font-semibold text-indigo-800 leading-tight text-center">Заключение</span>
+          <span class="text-[10px] text-indigo-400">Финал</span>
+        </a>
+
+      </div>
+    </div>
+
+    <!-- Scroll hint -->
+    <div class="fade-in fade-in-delay-5 mt-14 sm:mt-16 flex flex-col items-center gap-2 text-indigo-300">
+      <span class="text-xs font-medium tracking-widest uppercase">Начать читать</span>
+      <div class="bounce-y">
+        <i data-lucide="chevron-down" class="w-5 h-5"></i>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ===== CHAPTER 1 ===== -->
+<!-- SECTION: chapter1 -->
+<section id="chapter1" class="relative py-20 sm:py-28 lg:py-32 overflow-hidden">
+  <div class="orb w-64 h-64 bg-indigo-200/25 blur-[90px] float-orb" style="top:-5%;right:5%"></div>
+
+  <div class="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+
+    <!-- Chapter label -->
+    <div class="fade-in text-center mb-12 sm:mb-16">
+      <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-indigo-100/70 text-indigo-600 text-xs font-semibold uppercase tracking-widest mb-4">
+        <i data-lucide="globe" class="w-3.5 h-3.5"></i>
+        Глава первая
+      </div>
+      <div class="chapter-divider"></div>
+      <h2 class="text-3xl sm:text-4xl md:text-5xl font-bold mb-4" style="color:#1e1b4b">Смысл жизни в языке и культуре</h2>
+      <p class="text-gray-500 text-lg max-w-2xl mx-auto leading-relaxed">Как разные народы называют и чувствуют смысл — и что это говорит о природе самого понятия</p>
+    </div>
+
+    <!-- Film still block -->
+    <div class="fade-in mb-12">
+      <div class="glass-card overflow-hidden">
+        <!-- Image -->
+        <div class="relative">
+          <img loading="lazy"
+            src="https://wvibe.ru/api/site-images/4568a282-bdfc-4f0f-8d81-c5200c887c9d/517a9a67-89c0-48fe-9b7d-725ab1f7fc2b.jpg"
+            alt="Кадр из фильма «Пока не сыграл в ящик»"
+            class="w-full object-cover"
+            style="max-height: 380px; object-position: center top;"
+          >
+          <!-- Film badge -->
+          <div class="absolute top-4 left-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold text-white" style="background: rgba(0,0,0,0.55); backdrop-filter: blur(8px);">
+              <i data-lucide="film" class="w-3.5 h-3.5"></i>
+              «Пока не сыграл в ящик», 2007
+            </div>
+          </div>
+        </div>
+        <!-- Caption -->
+        <div class="p-6 sm:p-8">
+          <div class="flex items-start gap-4">
+            <div class="flex-shrink-0 w-10 h-10 rounded-2xl flex items-center justify-center" style="background: linear-gradient(135deg, #4f46e5, #7c3aed);">
+              <i data-lucide="quote" class="w-5 h-5 text-white"></i>
+            </div>
+            <div>
+              <p class="text-gray-700 leading-relaxed mb-3">
+                В этой сцене герой Джека Николсона держит в руках записку, которую написал его случайный попутчик — простой человек, никогда не читавший философских трактатов. На клочке бумаги — его личный ответ на вопрос о смысле жизни. Именно так: без академических терминов, на жёлтом листке.
+              </p>
+              <p class="text-gray-600 leading-relaxed text-sm">
+                Фильм «Пока не сыграл в ящик» поднимает тот же вопрос, которому посвящена эта статья: <strong class="text-indigo-700">что даёт жизни смысл?</strong> И, как мы увидим дальше, разные языки и культуры отвечают на него по-своему — но все сходятся в одном: смысл невозможно найти в одиночестве, он всегда рождается в связи с другими людьми.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Intro text -->
+    <div class="fade-in glass-card p-8 sm:p-10 mb-10">
+      <p class="text-gray-700 text-lg leading-relaxed mb-4">
+        Когда мы говорим «смысл жизни», мы часто имеем в виду сразу несколько вещей: <strong class="text-indigo-700">определение, направление, оправдание</strong> — «что это значит?», «куда мне идти?», «зачем всё это?». В разных языках эти значения сокрыты в самих словах и идиомах.
+      </p>
+      <p class="text-gray-600 leading-relaxed">
+        Словарь В. И. Даля толкует «смысл» как <em>способность понимания, разум, рассудок; сила, значение, толк</em>. Таким образом, смысл жизни можно интерпретировать как разумное основание для существования — то, что даёт жизни силу и значение.
+      </p>
+    </div>
+
+    <!-- Language cards grid -->
+    <div class="fade-in mb-10">
+      <h3 class="text-xl font-semibold text-indigo-900 mb-6 text-center">Смысл в языках мира</h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+
+        <div class="lang-card glass-card p-6">
+          <div class="flex items-center gap-3 mb-3">
+            <span class="text-2xl">🇬🇧</span>
+            <div>
+              <p class="font-bold text-indigo-900 text-sm">Английский</p>
+              <p class="text-indigo-500 text-xs italic">meaning of life · purpose</p>
+            </div>
+          </div>
+          <p class="text-gray-600 text-sm leading-relaxed"><strong class="text-indigo-700">Meaning</strong> — значение. <strong class="text-indigo-700">Purpose</strong> — цель, назначение. Акцент на целеполагании и наличии причины существования.</p>
+        </div>
+
+        <div class="lang-card glass-card p-6">
+          <div class="flex items-center gap-3 mb-3">
+            <span class="text-2xl">🇫🇷</span>
+            <div>
+              <p class="font-bold text-indigo-900 text-sm">Французский</p>
+              <p class="text-indigo-500 text-xs italic">sens de la vie</p>
+            </div>
+          </div>
+          <p class="text-gray-600 text-sm leading-relaxed"><strong class="text-indigo-700">Sens</strong> одновременно означает «чувство» и «направление». Жизнь полна, когда ты двигаешься туда, куда чувствуешь.</p>
+        </div>
+
+        <div class="lang-card glass-card p-6">
+          <div class="flex items-center gap-3 mb-3">
+            <span class="text-2xl">🇪🇸</span>
+            <div>
+              <p class="font-bold text-indigo-900 text-sm">Испанский</p>
+              <p class="text-indigo-500 text-xs italic">sentido de la vida</p>
+            </div>
+          </div>
+          <p class="text-gray-600 text-sm leading-relaxed"><strong class="text-indigo-700">Sentido</strong> — смысл и направление одновременно. Смысл жизни здесь — вектор движения человека.</p>
+        </div>
+
+        <div class="lang-card glass-card p-6">
+          <div class="flex items-center gap-3 mb-3">
+            <span class="text-2xl">🇩🇪</span>
+            <div>
+              <p class="font-bold text-indigo-900 text-sm">Немецкий</p>
+              <p class="text-indigo-500 text-xs italic">Sinn des Lebens</p>
+            </div>
+          </div>
+          <p class="text-gray-600 text-sm leading-relaxed"><strong class="text-indigo-700">Sinn</strong> — двойное: ощущение и разумный смысл. Жизнь осмысленна, когда «чувствуется» правильно.</p>
+        </div>
+
+        <div class="lang-card glass-card p-6">
+          <div class="flex items-center gap-3 mb-3">
+            <span class="text-2xl">🇮🇹</span>
+            <div>
+              <p class="font-bold text-indigo-900 text-sm">Итальянский</p>
+              <p class="text-indigo-500 text-xs italic">senso della vita</p>
+            </div>
+          </div>
+          <p class="text-gray-600 text-sm leading-relaxed"><strong class="text-indigo-700">Senso</strong> переводится и как «смысл», и как «чувство». Единство разума и ощущения в одном слове.</p>
+        </div>
+
+        <div class="lang-card glass-card p-6 flex flex-col justify-center items-center text-center">
+          <p class="text-2xl mb-2">💡</p>
+          <p class="text-sm font-semibold text-indigo-800 mb-1">Вывод</p>
+          <p class="text-gray-600 text-xs leading-relaxed">Во всех языках смысл соединяет разум и чувство, направление и ощущение правильности пути.</p>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Cultural stories -->
+    <div class="fade-in mb-10">
+      <h3 class="text-xl font-semibold text-indigo-900 mb-6 text-center">Культура и притчи о смысле</h3>
+      <div class="space-y-4">
+
+        <!-- Story 1 -->
+        <div class="meaning-toggle glass-card-dark p-6 rounded-3xl" onclick="this.querySelector('.meaning-body').classList.toggle('open'); this.querySelector('.toggle-arrow').classList.toggle('rotated')">
+          <div class="flex items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <span class="text-3xl">🐓</span>
+              <div>
+                <p class="font-semibold text-indigo-900">Испанская басня: петух и мул</p>
+                <p class="text-indigo-400 text-sm">Смысл в служении ближнему кругу</p>
+              </div>
+            </div>
+            <i data-lucide="plus" class="toggle-arrow w-5 h-5 text-indigo-400 flex-shrink-0 transition-transform duration-300"></i>
+          </div>
+          <div class="meaning-body">
+            <div class="mt-4 pt-4 border-t border-indigo-100">
+              <p class="text-gray-600 leading-relaxed text-sm sm:text-base">Старый мул спрашивает у петуха, зачем он просыпается каждый день. Петух отвечает: «Чтобы разбудить мир. Если я не прокричу, солнце всё равно взойдёт, но я буду знать, что я был <em>причиной</em> начала дня для тех, кто меня слышал».</p>
+              <div class="mt-3 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-50 text-indigo-700 text-sm font-medium">
+                <i data-lucide="lightbulb" class="w-4 h-4"></i>
+                Смысл часто кроется в служении ближнему кругу
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Story 2 -->
+        <div class="meaning-toggle glass-card-dark p-6 rounded-3xl" onclick="this.querySelector('.meaning-body').classList.toggle('open'); this.querySelector('.toggle-arrow').classList.toggle('rotated')">
+          <div class="flex items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <span class="text-3xl">🪵</span>
+              <div>
+                <p class="font-semibold text-indigo-900">Итальянская традиция: Пиноккио</p>
+                <p class="text-indigo-400 text-sm">Стать настоящим — значит вырасти через поступки</p>
+              </div>
+            </div>
+            <i data-lucide="plus" class="toggle-arrow w-5 h-5 text-indigo-400 flex-shrink-0 transition-transform duration-300"></i>
+          </div>
+          <div class="meaning-body">
+            <div class="mt-4 pt-4 border-t border-indigo-100">
+              <p class="text-gray-600 leading-relaxed text-sm sm:text-base">Деревянный человечек хочет стать «настоящим» мальчиком. Его путь — это череда ошибок, обманов, но в итоге он учится ответственности, заботе и умению выбирать. Стать «настоящим» — это не родиться таким, а вырасти через свои поступки.</p>
+              <div class="mt-3 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-50 text-indigo-700 text-sm font-medium">
+                <i data-lucide="lightbulb" class="w-4 h-4"></i>
+                Смысл достигается через выбор и ответственность
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Story 3 -->
+        <div class="meaning-toggle glass-card-dark p-6 rounded-3xl" onclick="this.querySelector('.meaning-body').classList.toggle('open'); this.querySelector('.toggle-arrow').classList.toggle('rotated')">
+          <div class="flex items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <span class="text-3xl">🍀</span>
+              <div>
+                <p class="font-semibold text-indigo-900">Братья Гримм: Ганс Счастливчик</p>
+                <p class="text-indigo-400 text-sm">Счастье — не в накоплении, а во внутренней лёгкости</p>
+              </div>
+            </div>
+            <i data-lucide="plus" class="toggle-arrow w-5 h-5 text-indigo-400 flex-shrink-0 transition-transform duration-300"></i>
+          </div>
+          <div class="meaning-body">
+            <div class="mt-4 pt-4 border-t border-indigo-100">
+              <p class="text-gray-600 leading-relaxed text-sm sm:text-base">В <em>Hans im Glück</em> герой по дороге «обменивает» ценности так, что снаружи кажется — он теряет богатство. Но счастье у него связано не с накоплением, а с ощущением лёгкости и «весёлого сердца». Иногда смысл — не «иметь больше», а «быть свободнее внутри» и понимать, что тебе действительно нужно.</p>
+              <div class="mt-3 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-50 text-indigo-700 text-sm font-medium">
+                <i data-lucide="lightbulb" class="w-4 h-4"></i>
+                Смысл — в свободе от лишнего, а не в накоплении
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Student quotes -->
+    <div class="fade-in grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div class="glass-card p-6">
+        <div class="flex items-start gap-3 mb-3">
+          <span class="text-2xl">"</span>
+          <p class="text-gray-700 leading-relaxed italic text-sm sm:text-base">Я думаю, смысл — в любви. Жизнь ощущается настоящей лишь тогда, когда ты любим и любишь сам.</p>
+        </div>
+        <p class="text-indigo-400 text-xs font-medium">— Ученица 11-го класса</p>
+      </div>
+      <div class="glass-card p-6">
+        <div class="flex items-start gap-3 mb-3">
+          <span class="text-2xl">"</span>
+          <p class="text-gray-700 leading-relaxed italic text-sm sm:text-base">Смысл жизни — оставить след после себя.</p>
+        </div>
+        <p class="text-indigo-400 text-xs font-medium">— Ученица 9-го класса</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ===== CHAPTER 2 ===== -->
+<!-- SECTION: chapter2 -->
+<section id="chapter2" class="relative py-20 sm:py-28 lg:py-32 section-alt overflow-hidden">
+  <div class="orb w-80 h-80 bg-violet-200/20 blur-[110px] float-orb-2" style="bottom:0;left:-10%"></div>
+
+  <div class="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+
+    <div class="fade-in text-center mb-12 sm:mb-16">
+      <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-violet-100/70 text-violet-600 text-xs font-semibold uppercase tracking-widest mb-4">
+        <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+        Глава вторая
+      </div>
+      <div class="chapter-divider"></div>
+      <h2 class="text-3xl sm:text-4xl md:text-5xl font-bold mb-4" style="color:#1e1b4b">Что говорили философы</h2>
+      <p class="text-gray-500 text-lg max-w-2xl mx-auto leading-relaxed">Философы редко формулировали это буквально как «в чём смысл жизни?» — но снова и снова отвечали на вопрос: что делает жизнь достойной, правильной, настоящей</p>
+    </div>
+
+    <!-- Film still block -->
+    <div class="fade-in mb-12">
+      <div class="glass-card overflow-hidden">
+        <div class="relative">
+          <img loading="lazy"
+            src="https://wvibe.ru/api/site-images/4568a282-bdfc-4f0f-8d81-c5200c887c9d/c36eed72-ca8f-4945-a91d-8ea63519c306.jpg"
+            alt="Кадр из фильма «Общество мёртвых поэтов»"
+            class="w-full object-cover"
+            style="max-height: 380px; object-position: center 30%;"
+          >
+          <div class="absolute top-4 left-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold text-white" style="background: rgba(0,0,0,0.55); backdrop-filter: blur(8px);">
+              <i data-lucide="film" class="w-3.5 h-3.5"></i>
+              «Общество мёртвых поэтов», 1989
+            </div>
+          </div>
+        </div>
+        <div class="p-6 sm:p-8">
+          <div class="flex items-start gap-4">
+            <div class="flex-shrink-0 w-10 h-10 rounded-2xl flex items-center justify-center" style="background: linear-gradient(135deg, #7c3aed, #a855f7);">
+              <i data-lucide="quote" class="w-5 h-5 text-white"></i>
+            </div>
+            <div>
+              <p class="text-gray-700 leading-relaxed mb-3">
+                Учитель Китинг забирает своих учеников из класса и ведёт их к портретам выпускников прошлых лет — таких же молодых, таких же уверенных. «Carpe diem, — говорит он. — Срывайте момент, мальчики. Сделайте свою жизнь исключительной». Это не просто красивая речь: это философский вызов прожить собственную жизнь, а не выполнять чужой сценарий.
+              </p>
+              <p class="text-gray-600 leading-relaxed text-sm">
+                Именно этим и занимались великие философы, о которых пойдёт речь дальше: каждый по-своему отвечал на вопрос — <strong class="text-indigo-700">что значит прожить жизнь достойно?</strong> Сократ, Аристотель, Конфуций, Ницше, Лао-цзы — они не оставили единого ответа, но оставили нечто важнее: методы думать об этом вопросе самостоятельно.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Philosopher tabs -->
+    <div class="fade-in">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- Tab list -->
+        <div class="lg:col-span-1">
+          <div class="space-y-2" id="phil-tabs">
+            <div class="phil-tab active" onclick="showPhil('sokrat')">
+              <p class="font-semibold text-sm">Сократ</p>
+              <p class="phil-tab-sub text-xs text-indigo-400 mt-0.5">Забота о душе</p>
+            </div>
+            <div class="phil-tab" onclick="showPhil('aristotel')">
+              <p class="font-semibold text-sm">Аристотель</p>
+              <p class="phil-tab-sub text-xs text-indigo-400 mt-0.5">Eudaimonia — благополучие</p>
+            </div>
+            <div class="phil-tab" onclick="showPhil('confucius')">
+              <p class="font-semibold text-sm">Конфуций</p>
+              <p class="phil-tab-sub text-xs text-indigo-400 mt-0.5">Путь самовоспитания</p>
+            </div>
+            <div class="phil-tab" onclick="showPhil('nietzsche')">
+              <p class="font-semibold text-sm">Фридрих Ницше</p>
+              <p class="phil-tab-sub text-xs text-indigo-400 mt-0.5">Создание ценностей</p>
+            </div>
+            <div class="phil-tab" onclick="showPhil('laozi')">
+              <p class="font-semibold text-sm">Лао-цзы</p>
+              <p class="phil-tab-sub text-xs text-indigo-400 mt-0.5">Следование Дао</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab content -->
+        <div class="lg:col-span-2">
+
+          <!-- Sokrat -->
+          <div id="phil-sokrat" class="phil-content active glass-card p-8">
+            <div class="flex items-center gap-4 mb-6">
+              <div class="w-14 h-14 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl flex items-center justify-center shadow-lg shadow-indigo-500/25 flex-shrink-0">
+                <span class="text-2xl">🏛️</span>
+              </div>
+              <div>
+                <h3 class="text-xl font-bold text-indigo-900">Сократ</h3>
+                <p class="text-indigo-400 text-sm">Ок. 470–399 до н. э.</p>
+              </div>
+            </div>
+            <div class="glass-card-dark rounded-2xl px-5 py-4 mb-5">
+              <p class="text-indigo-700 font-semibold italic text-base">«Неисследованная жизнь не стоит того, чтобы жить»</p>
+            </div>
+            <p class="text-gray-700 leading-relaxed mb-4">Сократ связывал «хорошую жизнь» с работой над собой — прежде всего с <strong class="text-indigo-700">заботой о душе</strong>. Важнее заботиться о душе, чем о богатстве, репутации и теле.</p>
+            <p class="text-gray-600 leading-relaxed text-sm">Эта идея звучит как «очищение и лечение души»: не в медицинском смысле, а в смысле освобождения от самообмана, лени мысли, привычки жить «на автомате». Смысл жизни у Сократа — в постоянном самоисследовании и разговоре о добродетели.</p>
+          </div>
+
+          <!-- Aristotel -->
+          <div id="phil-aristotel" class="phil-content glass-card p-8">
+            <div class="flex items-center gap-4 mb-6">
+              <div class="w-14 h-14 bg-gradient-to-br from-violet-500 to-indigo-600 rounded-2xl flex items-center justify-center shadow-lg shadow-violet-500/25 flex-shrink-0">
+                <span class="text-2xl">⚖️</span>
+              </div>
+              <div>
+                <h3 class="text-xl font-bold text-indigo-900">Аристотель</h3>
+                <p class="text-indigo-400 text-sm">384–322 до н. э.</p>
+              </div>
+            </div>
+            <div class="glass-card-dark rounded-2xl px-5 py-4 mb-5">
+              <p class="text-indigo-700 font-semibold italic text-base">«Высшая цель — eudaimonia: жить хорошо и быть состоявшимся как человек»</p>
+            </div>
+            <p class="text-gray-700 leading-relaxed mb-4">Аристотель строил ответ вокруг идеи человеческой «сущности» и конечной цели. Высшая цель — <strong class="text-indigo-700">eudaimonia (эвдемония)</strong> (благополучие, счастливая жизнь) в смысле: жить хорошо и быть состоявшимся как человек.</p>
+            <p class="text-gray-600 leading-relaxed text-sm">Достижение смысла похоже на длинный проект: развивать качества и привычки, чтобы проживать жизнь как «деятельность души согласно лучшему в нас», а не как случайный набор событий.</p>
+          </div>
+
+          <!-- Confucius -->
+          <div id="phil-confucius" class="phil-content glass-card p-8">
+            <div class="flex items-center gap-4 mb-6">
+              <div class="w-14 h-14 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl flex items-center justify-center shadow-lg shadow-emerald-500/25 flex-shrink-0">
+                <span class="text-2xl">☯️</span>
+              </div>
+              <div>
+                <h3 class="text-xl font-bold text-indigo-900">Конфуций</h3>
+                <p class="text-indigo-400 text-sm">551–479 до н. э.</p>
+              </div>
+            </div>
+            <div class="glass-card-dark rounded-2xl px-5 py-4 mb-5">
+              <p class="text-indigo-700 font-semibold italic text-base">«Я становлюсь человеком через людей»</p>
+            </div>
+            <p class="text-gray-700 leading-relaxed mb-4">Конфуций мыслит смысл через путь воспитания человека в отношениях: не «я один против мира», а «я становлюсь человеком через людей». Смысл связан с <strong class="text-indigo-700">самовоспитанием и моральным ростом</strong>.</p>
+            <p class="text-gray-600 leading-relaxed text-sm">Смысл — это не один «ответ», а процесс: становиться честнее, справедливее, внимательнее, учиться достойно жить в семье, дружбе, обществе. Самокультивация направлена на то, чтобы реализовать Путь (道 dào).</p>
+          </div>
+
+          <!-- Nietzsche -->
+          <div id="phil-nietzsche" class="phil-content glass-card p-8">
+            <div class="flex items-center gap-4 mb-6">
+              <div class="w-14 h-14 bg-gradient-to-br from-rose-500 to-red-600 rounded-2xl flex items-center justify-center shadow-lg shadow-rose-500/25 flex-shrink-0">
+                <span class="text-2xl">⚡</span>
+              </div>
+              <div>
+                <h3 class="text-xl font-bold text-indigo-900">Фридрих Ницше</h3>
+                <p class="text-indigo-400 text-sm">1844–1900</p>
+              </div>
+            </div>
+            <div class="glass-card-dark rounded-2xl px-5 py-4 mb-5">
+              <p class="text-indigo-700 font-semibold italic text-base">«Если старые ответы не держат — человек может собирать ценности заново»</p>
+            </div>
+            <p class="text-gray-700 leading-relaxed mb-4">Ницше жёстко критикует «готовые» ценности и много говорит о <strong class="text-indigo-700">создании ценностей</strong> — а значит, создании смыслов. Если старые ответы не работают, человек не обязан проваливаться в «ничего не имеет значения».</p>
+            <p class="text-gray-600 leading-relaxed text-sm">Он может собирать ценности заново — из ответственности, творчества, выбранной дисциплины, отношений, дела. Пустота — не конец, а начало самостоятельного поиска.</p>
+          </div>
+
+          <!-- Laozi -->
+          <div id="phil-laozi" class="phil-content glass-card p-8">
+            <div class="flex items-center gap-4 mb-6">
+              <div class="w-14 h-14 bg-gradient-to-br from-sky-500 to-blue-600 rounded-2xl flex items-center justify-center shadow-lg shadow-sky-500/25 flex-shrink-0">
+                <span class="text-2xl">🌊</span>
+              </div>
+              <div>
+                <h3 class="text-xl font-bold text-indigo-900">Лао-цзы</h3>
+                <p class="text-indigo-400 text-sm">VI–V вв. до н. э.</p>
+              </div>
+            </div>
+            <div class="glass-card-dark rounded-2xl px-5 py-4 mb-5">
+              <p class="text-indigo-700 font-semibold italic text-base">«Вода не борется с камнем — она его огибает. Но в итоге камень стачивается»</p>
+            </div>
+            <p class="text-gray-700 leading-relaxed mb-4">Лао-цзы предлагает не «конструировать смысл усилием», а учиться жить в согласии с Дао — «Путём/ходом вещей». Смысл — не ломиться напролом, а <strong class="text-indigo-700">следовать собственному ходу вещей</strong> (ziran — естественность, wuwei — недеяние).</p>
+            <p class="text-gray-600 leading-relaxed text-sm">Иногда мы теряем смысл не потому, что «его нет», а потому что пытаемся жить не своим темпом, не в своей роли, против своих сильных сторон — и постоянно «ломаем себя».</p>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Student quote -->
+    <div class="fade-in mt-8 glass-card p-6 sm:p-8">
+      <div class="flex items-start gap-4">
+        <div class="w-10 h-10 bg-gradient-to-br from-violet-400 to-purple-500 rounded-2xl flex items-center justify-center flex-shrink-0">
+          <i data-lucide="message-circle" class="w-5 h-5 text-white"></i>
+        </div>
+        <div>
+          <p class="text-gray-700 leading-relaxed italic text-base sm:text-lg mb-2">«Я наполняюсь смыслом, когда делаю что-то впервые. Новый язык, новая идея, новый человек рядом — это всегда ощущение живой жизни.»</p>
+          <p class="text-indigo-400 text-sm font-medium">— Ученик 9-го класса</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ===== CHAPTER 3 ===== -->
+<!-- SECTION: chapter3 -->
+<section id="chapter3" class="relative py-20 sm:py-28 lg:py-32 overflow-hidden">
+  <div class="orb w-72 h-72 bg-rose-200/20 blur-[100px] float-orb" style="top:10%;right:-5%"></div>
+
+  <div class="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+
+    <div class="fade-in text-center mb-12 sm:mb-16">
+      <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-rose-100/70 text-rose-600 text-xs font-semibold uppercase tracking-widest mb-4">
+        <i data-lucide="cloud-lightning" class="w-3.5 h-3.5"></i>
+        Глава третья
+      </div>
+      <div class="chapter-divider"></div>
+      <h2 class="text-3xl sm:text-4xl md:text-5xl font-bold mb-4" style="color:#1e1b4b">Что лишает жизнь смысла</h2>
+      <p class="text-gray-500 text-lg max-w-2xl mx-auto leading-relaxed">Экзистенциальный кризис — внутренний конфликт, когда человек сталкивается с вопросами идентичности, смысла и цели</p>
+    </div>
+
+    <!-- Film still block -->
+    <div class="fade-in mb-12">
+      <div class="glass-card overflow-hidden">
+        <div class="relative">
+          <img loading="lazy"
+            src="https://wvibe.ru/api/site-images/4568a282-bdfc-4f0f-8d81-c5200c887c9d/0cb3c748-3fb9-4b60-9829-5090adf3baf9.jpg"
+            alt="Кадр из фильма «Разрушение»"
+            class="w-full object-cover"
+            style="max-height: 380px; object-position: center 40%;"
+          >
+          <div class="absolute top-4 left-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold text-white" style="background: rgba(0,0,0,0.55); backdrop-filter: blur(8px);">
+              <i data-lucide="film" class="w-3.5 h-3.5"></i>
+              «Разрушение», 2015
+            </div>
+          </div>
+        </div>
+        <div class="p-6 sm:p-8">
+          <div class="flex items-start gap-4">
+            <div class="flex-shrink-0 w-10 h-10 rounded-2xl flex items-center justify-center" style="background: linear-gradient(135deg, #e11d48, #be123c);">
+              <i data-lucide="quote" class="w-5 h-5 text-white"></i>
+            </div>
+            <div>
+              <p class="text-gray-700 leading-relaxed mb-3">
+                Герой фильма Жан-Марк Валле теряет жену в аварии — и обнаруживает, что не может заплакать. Внутри ничего нет. Тогда он начинает буквально разбирать на части всё вокруг: холодильник, дом, собственную жизнь. Разрушение становится его способом почувствовать хоть что-то и понять, из чего состоит то, что называлось «смыслом».
+              </p>
+              <p class="text-gray-600 leading-relaxed text-sm">
+                «Разрушение» — метафора того, что происходит в экзистенциальном кризисе: прежняя конструкция смысла рассыпается, и человек остаётся один на один с вопросом — <strong class="text-rose-700">а что вообще имеет значение?</strong> Дальше мы разберём, какие именно причины способны лишить жизнь смысла — и почему это чаще временный этап, чем окончательный ответ.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Intro -->
+    <div class="fade-in glass-card p-8 sm:p-10 mb-8">
+      <p class="text-gray-700 text-lg leading-relaxed">
+        <strong class="text-indigo-900">Экзистенциальный кризис</strong> — это период внутреннего конфликта, когда человек сталкивается с вопросами идентичности, смысла и цели. Понять его причины — значит сделать первый шаг к тому, чтобы преодолеть его.
+      </p>
+    </div>
+
+    <!-- Crisis cards grid -->
+    <div class="fade-in space-y-4">
+
+      <!-- Card 1 -->
+      <div class="crisis-card glass-card-dark p-6 sm:p-8 rounded-3xl cursor-pointer" onclick="this.querySelector('.crisis-detail').classList.toggle('open')">
+        <div class="flex items-start gap-4">
+          <div class="w-12 h-12 bg-gradient-to-br from-rose-500 to-pink-600 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-lg shadow-rose-500/20">
+            <i data-lucide="hourglass" class="w-6 h-6 text-white"></i>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <h3 class="font-bold text-indigo-900 text-base sm:text-lg">Осознание конечности жизни</h3>
+              <span class="text-indigo-300 text-xs flex-shrink-0">нажмите для подробностей</span>
+            </div>
+            <p class="text-gray-500 text-sm">Когда человек впервые по-настоящему понимает, что не вечен</p>
+          </div>
+        </div>
+        <div class="crisis-detail">
+          <div class="mt-5 pt-5 border-t border-indigo-100/60 space-y-3">
+            <p class="text-gray-700 leading-relaxed text-sm sm:text-base">В экзистенциальной психотерапии это описывают как одну из базовых «данностей существования»: тема смерти стоит рядом со свободой и ответственностью, изоляцией и ощущением бессмысленности.</p>
+            <p class="text-gray-600 leading-relaxed text-sm">Крупный мета-анализ по 164 статьям и 277 экспериментам о «mortality salience» (когда человеку напоминают о смерти) показывает: мысль «всё закончится» может либо разрушать, либо заставлять выбирать главное — но сначала часто пугает.</p>
+            <div class="flex items-center gap-2 text-rose-600 text-sm font-medium">
+              <i data-lucide="alert-circle" class="w-4 h-4"></i>
+              Осознание смертности — двойственный опыт: страх и возможность выбора
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="crisis-card glass-card-dark p-6 sm:p-8 rounded-3xl cursor-pointer" onclick="this.querySelector('.crisis-detail').classList.toggle('open')">
+        <div class="flex items-start gap-4">
+          <div class="w-12 h-12 bg-gradient-to-br from-amber-500 to-orange-600 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-lg shadow-amber-500/20">
+            <i data-lucide="heart-crack" class="w-6 h-6 text-white"></i>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <h3 class="font-bold text-indigo-900 text-base sm:text-lg">Утрата иллюзий и разрушение идеалов</h3>
+              <span class="text-indigo-300 text-xs flex-shrink-0">нажмите для подробностей</span>
+            </div>
+            <p class="text-gray-500 text-sm">Когда реальность разрушает наши представления о мире</p>
+          </div>
+        </div>
+        <div class="crisis-detail">
+          <div class="mt-5 pt-5 border-t border-indigo-100/60 space-y-3">
+            <p class="text-gray-700 leading-relaxed text-sm sm:text-base">Иногда смысл держался на идее «я точно стану тем-то» или «мир справедлив». Когда реальность ударяет — провал, предательство, крушение мечты — возникает ощущение обмана и пустоты.</p>
+            <p class="text-gray-600 leading-relaxed text-sm">Это укладывается в определение кризиса как конфликта вокруг смысла и идентичности: «кто я теперь, если прежняя версия меня не сработала?» Исследования «становления взрослым» (emerging adulthood) показывают: больше свободы выбора приходит одновременно с большим давлением и новыми ролями.</p>
+            <div class="flex items-center gap-2 text-amber-600 text-sm font-medium">
+              <i data-lucide="alert-circle" class="w-4 h-4"></i>
+              Для возраста 14–25 это особенно актуально
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="crisis-card glass-card-dark p-6 sm:p-8 rounded-3xl cursor-pointer" onclick="this.querySelector('.crisis-detail').classList.toggle('open')">
+        <div class="flex items-start gap-4">
+          <div class="w-12 h-12 bg-gradient-to-br from-violet-500 to-purple-700 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-lg shadow-violet-500/20">
+            <i data-lucide="scale" class="w-6 h-6 text-white"></i>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <h3 class="font-bold text-indigo-900 text-base sm:text-lg">Социальное неравенство</h3>
+              <span class="text-indigo-300 text-xs flex-shrink-0">нажмите для подробностей</span>
+            </div>
+            <p class="text-gray-500 text-sm">«Зачем стараться, если всё несправедливо?»</p>
+          </div>
+        </div>
+        <div class="crisis-detail">
+          <div class="mt-5 pt-5 border-t border-indigo-100/60 space-y-3">
+            <p class="text-gray-700 leading-relaxed text-sm sm:text-base">Когда человек видит, что у одних все пути открыты, а у других возможности урезаны с самого начала, смысл легко сменяется печалью: «зачем стараться, если всё несправедливо и распределено неравно?» Это относят не только к философской проблеме, но и к факторам психологического состояния. </p>
+            <p class="text-gray-600 leading-relaxed text-sm">Исследования показывают прямую зависимость между уровнем неравенства и психологическим здоровьем, где чем сильнее неравенство, тем хуже ментальное здоровье. Это показывает, что смысл можно назвать не только идеей, но и ресурсом. Когда ресурсов мало и правила кажутся нечестными или играющими против тебя, удерживать вопрос «зачем?» становится все труднее. <br></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 4 -->
+      <div class="crisis-card glass-card-dark p-6 sm:p-8 rounded-3xl cursor-pointer" onclick="this.querySelector('.crisis-detail').classList.toggle('open')">
+        <div class="flex items-start gap-4">
+          <div class="w-12 h-12 bg-gradient-to-br from-sky-500 to-blue-600 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-lg shadow-sky-500/20">
+            <i data-lucide="git-branch" class="w-6 h-6 text-white"></i>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <h3 class="font-bold text-indigo-900 text-base sm:text-lg">Смена жизненных ролей и этапов</h3>
+              <span class="text-indigo-300 text-xs flex-shrink-0">нажмите для подробностей</span>
+            </div>
+            <p class="text-gray-500 text-sm">Переходы ломают старую идентичность — новая ещё не появилась</p>
+          </div>
+        </div>
+        <div class="crisis-detail">
+          <div class="mt-5 pt-5 border-t border-indigo-100/60 space-y-3">
+            <p class="text-gray-700 leading-relaxed text-sm sm:text-base">Переходы — смена школы, поступление, переезд, разрыв отношений, первая работа — часто ломают старую идентичность. Исследования «кризиса четверти жизни» (quarter-life crisis) описывают: такие эпизоды нередко связаны с карьерными переходами, финансовыми трудностями и ощущением тревоги.</p>
+            <p class="text-gray-600 leading-relaxed text-sm">Смысл уступает не потому, что с тобой что-то не так, а потому что твои старые, известные опоры исчезли — но новые ещё не появились. Иногда следствием становится <strong class="text-indigo-700">нигилизм</strong> — позиция, утверждающая бессмысленность существования. Но это чаще временное состояние, а не истина.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ===== CHAPTER 4 ===== -->
+<!-- SECTION: chapter4 -->
+<section id="chapter4" class="relative py-20 sm:py-28 lg:py-32 section-alt overflow-hidden">
+  <div class="orb w-80 h-80 bg-emerald-200/20 blur-[110px] float-orb-3" style="top:0;left:-5%"></div>
+
+  <div class="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+
+    <!-- Quotes block -->
+    <div class="fade-in space-y-4 mb-14">
+      <div class="glass-card p-6 sm:p-8">
+        <div class="quote-block py-2">
+          <p class="text-gray-700 leading-relaxed italic text-base sm:text-lg">«Когда ты готовишься к многим саммативам, не связанным с твоим интересом, не понимая зачем, а просто, потому что так надо, начинает казаться, что все это лишь пустышка. Нагрузка есть, а смысла нет.»</p>
+          <p class="text-indigo-500 text-sm font-medium mt-3">— ученица 9-го класса</p>
+        </div>
+      </div>
+      <div class="glass-card p-6 sm:p-8">
+        <div class="quote-block py-2">
+          <p class="text-gray-700 leading-relaxed italic text-base sm:text-lg">«После перехода в новую школу или переезда. Постоянное окружение уходит, за ним для меня и теряется какая-либо жизненная энергия.»</p>
+          <p class="text-indigo-500 text-sm font-medium mt-3">— ученик 10-го класса</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="fade-in text-center mb-12 sm:mb-16">
+      <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-100/70 text-emerald-600 text-xs font-semibold uppercase tracking-widest mb-4">
+        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+        Глава четвёртая
+      </div>
+      <div class="chapter-divider"></div>
+      <h2 class="text-3xl sm:text-4xl md:text-5xl font-bold mb-4" style="color:#1e1b4b">Психология смысла</h2>
+      <p class="text-gray-500 text-lg max-w-2xl mx-auto leading-relaxed">Две ключевые теории, объясняющие, откуда берётся ощущение осмысленности</p>
+    </div>
+
+    <!-- Film still block -->
+    <div class="fade-in mb-12">
+      <div class="glass-card overflow-hidden">
+        <div class="relative">
+          <img loading="lazy"
+            src="https://wvibe.ru/api/site-images/4568a282-bdfc-4f0f-8d81-c5200c887c9d/f1a9c228-8570-4baa-9ff9-a6753e31969a.jpg"
+            alt="Кадр из фильма «Хорошо быть тихоней»"
+            class="w-full object-cover"
+            style="max-height: 380px; object-position: center 35%;"
+          >
+          <div class="absolute top-4 left-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold text-white" style="background: rgba(0,0,0,0.55); backdrop-filter: blur(8px);">
+              <i data-lucide="film" class="w-3.5 h-3.5"></i>
+              «Хорошо быть тихоней», 2012
+            </div>
+          </div>
+        </div>
+        <div class="p-6 sm:p-8">
+          <div class="flex items-start gap-4">
+            <div class="flex-shrink-0 w-10 h-10 rounded-2xl flex items-center justify-center" style="background: linear-gradient(135deg, #059669, #10b981);">
+              <i data-lucide="quote" class="w-5 h-5 text-white"></i>
+            </div>
+            <div>
+              <p class="text-gray-700 leading-relaxed mb-3">
+                Чарли — подросток, который почти невидим в своей школе. Но в компании двух новых друзей что-то меняется: он впервые чувствует, что его слышат, что он нужен, что рядом люди, которым он важен. В одной из ключевых сцен они несутся в машине через тоннель, и Чарли думает: «В этот момент, клянусь, мы были бесконечными».
+              </p>
+              <p class="text-gray-600 leading-relaxed text-sm">
+                Это и есть то, о чём говорит психология смысла: <strong class="text-emerald-700">ощущение осмысленности рождается не из абстрактных идей, а из живых связей — автономии, роста и близости с другими людьми.</strong> Именно это описывают теории, которые мы разберём дальше.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Теория самоопределения -->
+    <div class="fade-in glass-card p-7 sm:p-10 mb-8">
+      <div class="flex items-center gap-4 mb-6">
+        <div class="w-12 h-12 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl flex items-center justify-center shadow-lg shadow-indigo-500/20 flex-shrink-0">
+          <i data-lucide="circle-dot" class="w-6 h-6 text-white"></i>
+        </div>
+        <div>
+          <h3 class="font-bold text-indigo-900 text-xl">Теория самоопределения</h3>
+          <p class="text-indigo-400 text-sm">Райан и Деси</p>
+        </div>
+      </div>
+      <p class="text-gray-600 leading-relaxed mb-7 text-sm sm:text-base">Психологи Райан и Деси показали, что люди чувствуют себя лучше, когда удовлетворены три базовые потребности:</p>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="tip-card glass-card-dark p-5 rounded-2xl">
+          <div class="w-10 h-10 bg-gradient-to-br from-violet-400 to-purple-500 rounded-xl flex items-center justify-center mb-3 shadow-md shadow-violet-500/20">
+            <i data-lucide="user-check" class="w-5 h-5 text-white"></i>
+          </div>
+          <h4 class="font-bold text-indigo-900 text-base mb-2">Автономия</h4>
+          <p class="text-gray-600 text-sm leading-relaxed">Ощущение свободы выбора и контроля над собственными действиями. Автономия не означает полное отсутствие рамок — скорее, это возможность влиять на то, <em>как</em> выполнять задачу. «Я сам выбираю, а не просто подчиняюсь.»</p>
+        </div>
+        <div class="tip-card glass-card-dark p-5 rounded-2xl">
+          <div class="w-10 h-10 bg-gradient-to-br from-amber-400 to-orange-500 rounded-xl flex items-center justify-center mb-3 shadow-md shadow-amber-500/20">
+            <i data-lucide="zap" class="w-5 h-5 text-white"></i>
+          </div>
+          <h4 class="font-bold text-indigo-900 text-base mb-2">Компетентность</h4>
+          <p class="text-gray-600 text-sm leading-relaxed">Потребность чувствовать себя эффективным деятелем. Мы рождаемся со способностями, которые стремимся развивать. Оптимальный уровень сложности и регулярная обратная связь создают ощущение прогресса, которое подпитывает мотивацию.</p>
+        </div>
+        <div class="tip-card glass-card-dark p-5 rounded-2xl">
+          <div class="w-10 h-10 bg-gradient-to-br from-rose-400 to-pink-500 rounded-xl flex items-center justify-center mb-3 shadow-md shadow-rose-500/20">
+            <i data-lucide="heart" class="w-5 h-5 text-white"></i>
+          </div>
+          <h4 class="font-bold text-indigo-900 text-base mb-2">Близость</h4>
+          <p class="text-gray-600 text-sm leading-relaxed">Потребность в установлении надёжных отношений с другими людьми. Ощущение принадлежности и взаимной заботы — фундамент психологического благополучия.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Теория Франкла -->
+    <div class="fade-in glass-card p-7 sm:p-10 mb-8">
+      <div class="flex items-center gap-4 mb-6">
+        <div class="w-12 h-12 bg-gradient-to-br from-emerald-400 to-teal-500 rounded-2xl flex items-center justify-center shadow-lg shadow-emerald-500/20 flex-shrink-0">
+          <i data-lucide="book-open" class="w-6 h-6 text-white"></i>
+        </div>
+        <div>
+          <h3 class="font-bold text-indigo-900 text-xl">Логотерапия Виктора Франкла</h3>
+          <p class="text-indigo-400 text-sm">Три пути обретения смысла жизни</p>
+        </div>
+      </div>
+      <p class="text-gray-600 leading-relaxed mb-2 text-sm sm:text-base">В книге «Сказать жизни "Да!"» (1946) Франкл определился с личной целью: помогать другим найти собственный смысл жизни, выбрать свой путь. Он достиг этого исходя из трёх конкретных установок:</p>
+      <ul class="list-none mb-7 space-y-1.5">
+        <li class="flex items-center gap-2 text-gray-600 text-sm"><span class="w-1.5 h-1.5 rounded-full bg-indigo-400 flex-shrink-0"></span>Работать изо дня в день с мотивацией.</li>
+        <li class="flex items-center gap-2 text-gray-600 text-sm"><span class="w-1.5 h-1.5 rounded-full bg-indigo-400 flex-shrink-0"></span>Жить в любви.</li>
+        <li class="flex items-center gap-2 text-gray-600 text-sm"><span class="w-1.5 h-1.5 rounded-full bg-indigo-400 flex-shrink-0"></span>Всегда иметь смелость противостоять невзгодам.</li>
+      </ul>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="tip-card glass-card-dark p-5 rounded-2xl">
+          <div class="w-10 h-10 bg-gradient-to-br from-sky-400 to-blue-500 rounded-xl flex items-center justify-center mb-3 shadow-md shadow-sky-500/20">
+            <i data-lucide="briefcase" class="w-5 h-5 text-white"></i>
+          </div>
+          <h4 class="font-bold text-indigo-900 text-base mb-1">Дело</h4>
+          <p class="text-indigo-500 text-xs font-medium mb-2">Творчество и созидание</p>
+          <p class="text-gray-600 text-sm leading-relaxed">Смысл приходит через то, что мы создаём — работа, искусство, наука. Когда мы делаем что-то ценное для мира, жизнь обретает вес.</p>
+        </div>
+        <div class="tip-card glass-card-dark p-5 rounded-2xl">
+          <div class="w-10 h-10 bg-gradient-to-br from-rose-400 to-pink-500 rounded-xl flex items-center justify-center mb-3 shadow-md shadow-rose-500/20">
+            <i data-lucide="heart-handshake" class="w-5 h-5 text-white"></i>
+          </div>
+          <h4 class="font-bold text-indigo-900 text-base mb-1">Любовь</h4>
+          <p class="text-indigo-500 text-xs font-medium mb-2">Переживание и связь</p>
+          <p class="text-gray-600 text-sm leading-relaxed">Смысл через переживание — любовь к другому человеку, природе, красоте. Когда мы открываемся миру, он отвечает нам тем же.</p>
+        </div>
+        <div class="tip-card glass-card-dark p-5 rounded-2xl">
+          <div class="w-10 h-10 bg-gradient-to-br from-violet-400 to-purple-500 rounded-xl flex items-center justify-center mb-3 shadow-md shadow-violet-500/20">
+            <i data-lucide="shield" class="w-5 h-5 text-white"></i>
+          </div>
+          <h4 class="font-bold text-indigo-900 text-base mb-1">Отношение</h4>
+          <p class="text-indigo-500 text-xs font-medium mb-2">Принятие и позиция</p>
+          <p class="text-gray-600 text-sm leading-relaxed">Смысл через позицию перед неизбежным. Как мы встречаем страдание, болезнь и потерю — это тоже выбор и проявление нашей свободы.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Цитата ученика -->
+    <div class="fade-in glass-card p-8 sm:p-10">
+      <div class="flex flex-col sm:flex-row items-start gap-6">
+        <div class="w-14 h-14 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl flex items-center justify-center shadow-lg shadow-indigo-500/25 flex-shrink-0 mx-auto sm:mx-0">
+          <span class="text-2xl">💬</span>
+        </div>
+        <div>
+          <p class="text-gray-700 leading-relaxed italic text-base sm:text-lg mb-3">«Я чувствую свою жизнь действительно осмысленной, когда нахожусь в кругу близких друзей. Обыкновенное общение с ними освобождает меня от каких-либо тревожащих меня ранее тревог.»</p>
+          <p class="text-indigo-600 font-semibold text-sm">Ученик 10-го класса</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ===== CHAPTER 5 ===== -->
+<!-- SECTION: chapter5 -->
+<section id="chapter5" class="relative py-20 sm:py-28 lg:py-32 overflow-hidden">
+  <div class="orb w-72 h-72 bg-amber-200/20 blur-[90px] float-orb-2" style="bottom:5%;right:-5%"></div>
+
+  <div class="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+
+    <div class="fade-in text-center mb-12 sm:mb-16">
+      <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-amber-100/70 text-amber-600 text-xs font-semibold uppercase tracking-widest mb-4">
+        <i data-lucide="compass" class="w-3.5 h-3.5"></i>
+        Глава пятая
+      </div>
+      <div class="chapter-divider"></div>
+      <h2 class="text-3xl sm:text-4xl md:text-5xl font-bold mb-4" style="color:#1e1b4b">Как найти смысл жизни</h2>
+      <p class="text-gray-500 text-lg max-w-2xl mx-auto leading-relaxed">Практические советы, основанные на философии и психологии</p>
+    </div>
+
+    <!-- Film still block -->
+    <div class="fade-in mb-12">
+      <div class="glass-card overflow-hidden">
+        <div class="relative">
+          <img loading="lazy"
+            src="https://wvibe.ru/api/site-images/4568a282-bdfc-4f0f-8d81-c5200c887c9d/20c77f94-f503-41fe-9307-15f695a6a1ae.jpg"
+            alt="Кадр из фильма «Билли Эллиот»"
+            class="w-full object-cover"
+            style="max-height: 380px; object-position: center 30%;"
+          >
+          <div class="absolute top-4 left-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold text-white" style="background: rgba(0,0,0,0.55); backdrop-filter: blur(8px);">
+              <i data-lucide="film" class="w-3.5 h-3.5"></i>
+              «Билли Эллиот», 2000
+            </div>
+          </div>
+        </div>
+        <div class="p-6 sm:p-8">
+          <div class="flex items-start gap-4">
+            <div class="flex-shrink-0 w-10 h-10 rounded-2xl flex items-center justify-center" style="background: linear-gradient(135deg, #d97706, #f59e0b);">
+              <i data-lucide="quote" class="w-5 h-5 text-white"></i>
+            </div>
+            <div>
+              <p class="text-gray-700 leading-relaxed mb-3">
+                Одиннадцатилетний Билли из шахтёрского городка случайно попадает на урок балета. Всё вокруг говорит «нет»: бедность, традиции, отец, насмешки. Но каждый раз, когда он танцует, что-то внутри него говорит «да» — и это «да» оказывается сильнее всего остального. Он не читал философских книг, но интуитивно делает именно то, о чём пишут психологи: следует тому, что даёт ему ощущение живой жизни.
+              </p>
+              <p class="text-gray-600 leading-relaxed text-sm">
+                История Билли — это иллюстрация к тому, о чём пойдёт речь дальше: <strong class="text-amber-700">смысл не находят раз и навсегда, его нащупывают в действии.</strong> Через маленькие выборы, через то, что зажигает изнутри — даже если снаружи всё против.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ежедневная практика -->
+    <div class="fade-in glass-card p-7 sm:p-10 mb-6">
+      <div class="flex items-center gap-4 mb-5">
+        <div class="w-12 h-12 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl flex items-center justify-center shadow-lg shadow-indigo-500/20 flex-shrink-0">
+          <i data-lucide="calendar-check" class="w-6 h-6 text-white"></i>
+        </div>
+        <div>
+          <h3 class="font-bold text-indigo-900 text-xl">Закрой три ежедневных потребности</h3>
+          <p class="text-indigo-400 text-sm">Короткая практика — 15–30 минут суммарно</p>
+        </div>
+      </div>
+      <p class="text-gray-600 leading-relaxed mb-6 text-sm sm:text-base">Теория самоопределения говорит о трёх базовых потребностях: автономии, компетентности и связанности. Попробуй закрывать каждую из них каждый день — это не требует много времени.</p>
+      <div class="space-y-3">
+        <div class="flex items-start gap-4 p-4 rounded-2xl bg-violet-50/60 border border-violet-100/60">
+          <div class="w-9 h-9 bg-gradient-to-br from-violet-400 to-purple-500 rounded-xl flex items-center justify-center flex-shrink-0 shadow shadow-violet-500/20">
+            <i data-lucide="user-check" class="w-4 h-4 text-white"></i>
+          </div>
+          <div>
+            <p class="font-semibold text-indigo-900 text-sm mb-0.5">Автономия</p>
+            <p class="text-gray-600 text-sm leading-relaxed">Одно действие, которое ты сам решил — не потому что сказали, а потому что ты выбрал.</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-4 p-4 rounded-2xl bg-amber-50/60 border border-amber-100/60">
+          <div class="w-9 h-9 bg-gradient-to-br from-amber-400 to-orange-500 rounded-xl flex items-center justify-center flex-shrink-0 shadow shadow-amber-500/20">
+            <i data-lucide="zap" class="w-4 h-4 text-white"></i>
+          </div>
+          <div>
+            <p class="font-semibold text-indigo-900 text-sm mb-0.5">Компетентность</p>
+            <p class="text-gray-600 text-sm leading-relaxed">Один маленький шаг в навыке — языки, спорт, музыка, рисование. Любой прогресс считается.</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-4 p-4 rounded-2xl bg-rose-50/60 border border-rose-100/60">
+          <div class="w-9 h-9 bg-gradient-to-br from-rose-400 to-pink-500 rounded-xl flex items-center justify-center flex-shrink-0 shadow shadow-rose-500/20">
+            <i data-lucide="heart" class="w-4 h-4 text-white"></i>
+          </div>
+          <div>
+            <p class="font-semibold text-indigo-900 text-sm mb-0.5">Связанность</p>
+            <p class="text-gray-600 text-sm leading-relaxed">Устройте себе челлендж. Один искренний разговор, помощь, поддержка — что угодно, что создаёт настоящую связь.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Accordion: советы -->
+    <div class="fade-in space-y-3 mb-6">
+
+      <div class="glass-card rounded-3xl overflow-hidden">
+        <button class="faq-question w-full p-6 sm:p-7 flex items-center justify-between gap-4 text-left hover:bg-white/30 transition-colors" onclick="toggleFaq(this)">
+          <div class="flex items-center gap-4">
+            <div class="w-10 h-10 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center flex-shrink-0">
+              <i data-lucide="refresh-cw" class="w-4 h-4 text-white"></i>
+            </div>
+            <span class="font-semibold text-indigo-900 text-base sm:text-lg">Если старые ценности развалились — не паникуй</span>
+          </div>
+          <i data-lucide="plus" class="faq-icon w-5 h-5 text-indigo-400 flex-shrink-0"></i>
+        </button>
+        <div class="faq-answer px-6 sm:px-7">
+          <div class="pb-6 pt-2 border-t border-indigo-100/60">
+            <p class="text-gray-600 leading-relaxed mb-3 text-sm sm:text-base">Экзистенциальный кризис — это конфликт вокруг идентичности, смысла и цели. У молодых людей кризисы часто вспыхивают на переходах ролей и этапов: учёба, работа, выбор пути. Исследования «quarter-life crisis» подтверждают это как типичную картину.</p>
+            <p class="text-gray-600 leading-relaxed text-sm">Начни думать о смысле не как об единственном на всю жизнь, а как о чём-то, что способно устаревать и меняться. Потеря смысла — это потеря <em>старого</em> смысла, что означает лишь одно: нужно найти новый.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-3xl overflow-hidden">
+        <button class="faq-question w-full p-6 sm:p-7 flex items-center justify-between gap-4 text-left hover:bg-white/30 transition-colors" onclick="toggleFaq(this)">
+          <div class="flex items-center gap-4">
+            <div class="w-10 h-10 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl flex items-center justify-center flex-shrink-0">
+              <i data-lucide="lightbulb" class="w-4 h-4 text-white"></i>
+            </div>
+            <span class="font-semibold text-indigo-900 text-base sm:text-lg">Подсказки от философов</span>
+          </div>
+          <i data-lucide="plus" class="faq-icon w-5 h-5 text-indigo-400 flex-shrink-0"></i>
+        </button>
+        <div class="faq-answer px-6 sm:px-7">
+          <div class="pb-6 pt-2 border-t border-indigo-100/60">
+            <div class="space-y-4">
+              <div class="flex items-start gap-3">
+                <span class="w-1.5 h-1.5 rounded-full bg-indigo-400 flex-shrink-0 mt-2"></span>
+                <p class="text-gray-600 text-sm leading-relaxed"><strong class="text-indigo-800">Лао-цзы:</strong> если ты постоянно «форсируешь» — попробуй наоборот. Не дави на себя, не трать лишний раз силы. Больше естественности и меньше насилия над собственным темпом.</p>
+              </div>
+              <div class="flex items-start gap-3">
+                <span class="w-1.5 h-1.5 rounded-full bg-indigo-400 flex-shrink-0 mt-2"></span>
+                <p class="text-gray-600 text-sm leading-relaxed"><strong class="text-indigo-800">Ницше:</strong> если «готовые смыслы» не держат, смысл можно собирать через создание и пересборку ценностей — не ждать, что кто-то выдаст их тебе в руки.</p>
+              </div>
+              <div class="flex items-start gap-3">
+                <span class="w-1.5 h-1.5 rounded-full bg-indigo-400 flex-shrink-0 mt-2"></span>
+                <p class="text-gray-600 text-sm leading-relaxed"><strong class="text-indigo-800">Сократ:</strong> смысл требует честного разговора с собой и проверки своих решений, иначе жизнь легко уходит в автоматизм.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-3xl overflow-hidden">
+        <button class="faq-question w-full p-6 sm:p-7 flex items-center justify-between gap-4 text-left hover:bg-white/30 transition-colors" onclick="toggleFaq(this)">
+          <div class="flex items-center gap-4">
+            <div class="w-10 h-10 bg-gradient-to-br from-rose-500 to-pink-600 rounded-xl flex items-center justify-center flex-shrink-0">
+              <i data-lucide="hand-heart" class="w-4 h-4 text-white"></i>
+            </div>
+            <span class="font-semibold text-indigo-900 text-base sm:text-lg">Когда стоит просить помощи</span>
+          </div>
+          <i data-lucide="plus" class="faq-icon w-5 h-5 text-indigo-400 flex-shrink-0"></i>
+        </button>
+        <div class="faq-answer px-6 sm:px-7">
+          <div class="pb-6 pt-2 border-t border-indigo-100/60">
+            <p class="text-gray-600 leading-relaxed mb-3 text-sm sm:text-base">Если ощущение «ничего не имеет смысла» держится неделями, мешает учёбе, сну или общению, или появляется сильная тревога и отчаяние — это не философия, а сигнал, что нужна поддержка взрослых или специалистов.</p>
+            <p class="text-gray-600 leading-relaxed text-sm">Исследования показывают, что состояние осмысленности связано с меньшим психологическим дистрессом, а «поиск смысла» часто идёт вместе с повышенным напряжением — значит, помощь в этот период уместна, нормальна, а иногда даже необходима. В логотерапевтическом языке потеря интереса и инициативы описывается как «экзистенциальный вакуум» — повод не оставаться одному.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Checklist -->
+    <div class="fade-in glass-card p-7 sm:p-9">
+      <h3 class="text-xl font-bold text-indigo-900 mb-2">Мини-практика для самоанализа</h3>
+      <p class="text-gray-500 text-sm mb-6">Нажмите на каждый пункт, чтобы отметить его — и посмотрите, сколько источников смысла уже есть в вашей жизни</p>
+      <div class="space-y-2" id="checklist">
+        <div class="checklist-item flex items-center gap-3 p-3 rounded-2xl" onclick="this.classList.toggle('checked')">
+          <div class="check-box"></div>
+          <span class="text-gray-700 text-sm sm:text-base">Есть люди, которым я важен и которые важны мне</span>
+        </div>
+        <div class="checklist-item flex items-center gap-3 p-3 rounded-2xl" onclick="this.classList.toggle('checked')">
+          <div class="check-box"></div>
+          <span class="text-gray-700 text-sm sm:text-base">Есть дело, в которое я хочу вкладывать время и силы</span>
+        </div>
+        <div class="checklist-item flex items-center gap-3 p-3 rounded-2xl" onclick="this.classList.toggle('checked')">
+          <div class="check-box"></div>
+          <span class="text-gray-700 text-sm sm:text-base">Я умею радоваться небольшим вещам в течение дня</span>
+        </div>
+        <div class="checklist-item flex items-center gap-3 p-3 rounded-2xl" onclick="this.classList.toggle('checked')">
+          <div class="check-box"></div>
+          <span class="text-gray-700 text-sm sm:text-base">Я развиваюсь — узнаю новое, учусь, расту</span>
+        </div>
+        <div class="checklist-item flex items-center gap-3 p-3 rounded-2xl" onclick="this.classList.toggle('checked')">
+          <div class="check-box"></div>
+          <span class="text-gray-700 text-sm sm:text-base">Я помогаю другим или участвую в чём-то большем</span>
+        </div>
+        <div class="checklist-item flex items-center gap-3 p-3 rounded-2xl" onclick="this.classList.toggle('checked')">
+          <div class="check-box"></div>
+          <span class="text-gray-700 text-sm sm:text-base">У меня есть хотя бы одна цель на ближайшее время</span>
+        </div>
+      </div>
+      <div class="mt-6 pt-4 border-t border-indigo-100 flex items-center gap-3">
+        <div class="w-8 h-8 bg-indigo-100 rounded-xl flex items-center justify-center">
+          <i data-lucide="info" class="w-4 h-4 text-indigo-500"></i>
+        </div>
+        <p class="text-gray-500 text-xs leading-relaxed">Даже 2–3 галочки — это уже основа для смысла. Жизнь не должна быть «максимально осмысленной» — она должна быть живой.</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ===== CONCLUSION ===== -->
+<!-- SECTION: conclusion -->
+<section id="conclusion" class="relative py-20 sm:py-28 lg:py-36 overflow-hidden">
+  <div class="orb w-96 h-96 bg-indigo-300/15 blur-[130px] float-orb" style="top:10%;left:50%;transform:translateX(-50%)"></div>
+  <div class="orb w-64 h-64 bg-purple-200/15 blur-[100px] float-orb-2" style="bottom:10%;left:5%"></div>
+
+  <div class="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+
+    <div class="fade-in mb-10">
+      <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-sky-100/70 text-sky-600 text-xs font-semibold uppercase tracking-widest mb-6">
+        <i data-lucide="sunrise" class="w-3.5 h-3.5"></i>
+        Глава шестая · Заключение
+      </div>
+      <div class="chapter-divider"></div>
+      <h2 class="text-3xl sm:text-4xl md:text-5xl font-bold mb-6" style="color:#1e1b4b">Смысл — это конструктор</h2>
+    </div>
+
+    <div class="fade-in glass-card p-8 sm:p-12 mb-8 text-left space-y-5">
+      <p class="text-gray-700 leading-relaxed text-base sm:text-lg">
+        Мы начали с вопроса, который задаёт себе почти каждый человек: <strong class="text-indigo-700">«В чём смысл жизни?»</strong> — и увидели, что у этого вопроса нет единственного «правильного» ответа. Зато есть множество граней, которые могут стать опорой.
+      </p>
+      <p class="text-gray-700 leading-relaxed text-base sm:text-lg">
+        Смысл живёт в языке: когда мы говорим «смысл», мы одновременно ищем и значение, и направление, и оправдание. Он прячется в баснях и притчах, которые учат нас: осмысленность может выглядеть как служение ближнему (испанский петух), как умение ошибаться и взрослеть (итальянский Пиноккио), как способность отпустить лишнее ради лёгкости (немецкий Ганс).
+      </p>
+      <p class="text-gray-700 leading-relaxed text-base sm:text-lg">
+        Философы, жившие тысячи лет назад, предлагают нам инструменты. Сократ учит задавать себе вопросы, Аристотель — развивать свою природу, Конфуций — выстраивать отношения, Лао-цзы — не насиловать себя чужим темпом, а Ницше — смело создавать собственные ценности.
+      </p>
+      <p class="text-gray-700 leading-relaxed text-base sm:text-lg">
+        Мы разобрались, что может разрушить смысл жизни, а что — создать. Теории самоопределения и логотерапия дали нам конкретные ориентиры. Теперь ты знаешь, что делать, чтобы найти свой смысл.
+      </p>
+      <div class="quote-block py-2">
+        <p class="text-gray-700 leading-relaxed italic text-base sm:text-lg">«Смысл жизни — это не загадка, которую нужно разгадать один раз и навсегда. Это скорее конструктор, который каждый собирает сам, и детали могут меняться вместе с тобой.»</p>
+      </div>
+      <p class="text-gray-700 leading-relaxed text-base sm:text-lg">
+        Спасибо, что дочитали до конца. <strong class="text-indigo-700">Пусть ваш путь будет осмысленным, даже если иногда кажется запутанным.</strong>
+      </p>
+    </div>
+
+    <div class="fade-in flex flex-col sm:flex-row gap-4 justify-center">
+      <a href="#hero" class="inline-flex items-center justify-center gap-2 px-8 py-4 bg-indigo-600 text-white font-medium rounded-2xl shadow-lg shadow-indigo-500/20 hover:bg-indigo-700 transition-all hover:scale-105 text-base">
+        <i data-lucide="arrow-up" class="w-4 h-4"></i>
+        Прочитать сначала
+      </a>
+      <a href="#chapter1" class="inline-flex items-center justify-center gap-2 px-8 py-4 bg-white/50 backdrop-blur border border-white/60 text-indigo-700 rounded-2xl hover:bg-white/70 transition-all text-base font-medium">
+        <i data-lucide="list" class="w-4 h-4"></i>
+        К содержанию
+      </a>
+    </div>
+
+  </div>
+</section>
+
+<script>
+  // Philosopher tabs
+  function showPhil(id) {
+    document.querySelectorAll('.phil-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.phil-tab').forEach(el => el.classList.remove('active'));
+    const content = document.getElementById('phil-' + id);
+    if (content) content.classList.add('active');
+    // find clicked tab
+    const tabs = document.querySelectorAll('.phil-tab');
+    const map = { sokrat: 0, aristotel: 1, confucius: 2, nietzsche: 3, laozi: 4 };
+    const idx = map[id];
+    if (tabs[idx] !== undefined) tabs[idx].classList.add('active');
+  }
+
+  // FAQ accordion
+  function toggleFaq(btn) {
+    const answer = btn.nextElementSibling;
+    const icon = btn.querySelector('.faq-icon');
+    const isOpen = answer.classList.contains('open');
+    // close all
+    document.querySelectorAll('.faq-answer').forEach(a => a.classList.remove('open'));
+    document.querySelectorAll('.faq-icon').forEach(i => i.classList.remove('rotated'));
+    if (!isOpen) {
+      answer.classList.add('open');
+      icon.classList.add('rotated');
+    }
+  }
+
+  // Lucide icons
+  lucide.createIcons();
+
+  // Read progress bar
+  window.addEventListener('scroll', function() {
+    const scrollTop = document.documentElement.scrollTop;
+    const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+    const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+    const bar = document.getElementById('read-progress');
+    if (bar) bar.style.width = pct + '%';
+  });
+
+  // Counter animation (if any data-target)
+  const counters = document.querySelectorAll('[data-target]');
+  if (counters.length > 0) {
+    const counterObs = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const el = entry.target;
+          const target = parseInt(el.getAttribute('data-target'));
+          let current = 0;
+          const step = Math.ceil(target / 60);
+          const timer = setInterval(() => {
+            current += step;
+            if (current >= target) { current = target; clearInterval(timer); }
+            el.textContent = current;
+          }, 16);
+          counterObs.unobserve(el);
+        }
+      });
+    });
+    counters.forEach(c => counterObs.observe(c));
+  }
+
+  // Smooth scroll
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', function(e) {
+      const id = this.getAttribute('href').slice(1);
+      const target = document.getElementById(id);
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+
+  // Footer year
+  const fyEl = document.getElementById('footer-year');
+  if (fyEl) fyEl.textContent = new Date().getFullYear();
+</script>
+  <footer class="py-12 sm:py-16 border-t border-indigo-100/60" style="background:rgba(238,242,255,0.5)">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-col items-center gap-6 text-center">
+      <div class="w-12 h-12 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl flex items-center justify-center shadow-lg shadow-indigo-500/20">
+        <span class="text-white font-bold text-lg">С</span>
+      </div>
+      <p class="text-indigo-900 font-semibold text-lg">Смысл жизни</p>
+      <p class="text-gray-500 text-sm max-w-md leading-relaxed">Философский и психологический лонгрид. Материал создан в образовательных целях и опирается на труды мыслителей, психологические исследования и живые голоса людей.</p>
+      <div class="flex items-center gap-6 flex-wrap justify-center">
+        <a href="#hero" class="text-indigo-600 text-sm hover:text-indigo-800 transition-colors">В начало</a>
+        <a href="#chapter1" class="text-indigo-600 text-sm hover:text-indigo-800 transition-colors">Глава 1</a>
+        <a href="#chapter2" class="text-indigo-600 text-sm hover:text-indigo-800 transition-colors">Глава 2</a>
+        <a href="#chapter3" class="text-indigo-600 text-sm hover:text-indigo-800 transition-colors">Глава 3</a>
+        <a href="#chapter4" class="text-indigo-600 text-sm hover:text-indigo-800 transition-colors">Глава 4</a>
+        <a href="#chapter5" class="text-indigo-600 text-sm hover:text-indigo-800 transition-colors">Глава 5</a>
+        <a href="#conclusion" class="text-indigo-600 text-sm hover:text-indigo-800 transition-colors">Заключение</a>
+      </div>
+      <div class="h-px w-full bg-indigo-100/80"></div>
+      <p class="text-gray-400 text-xs">Сайт создавал Дмитрий Сорокин</p>
+    </div>
+  </div>
+</footer>
+  <script>
+(function(){
+  var attrs=['data-target','data-count','data-value','data-end'];
+  var els=[];
+  attrs.forEach(function(a){
+    document.querySelectorAll('['+a+']').forEach(function(el){
+      if(els.indexOf(el)===-1)els.push(el);
+    });
+  });
+  if(!els.length)return;
+  function getTarget(el){
+    for(var i=0;i<attrs.length;i++){
+      var v=el.getAttribute(attrs[i]);
+      if(v)return parseInt(v.replace(/\s/g,''),10)||0;
+    }
+    return 0;
+  }
+  function animate(el){
+    if(el._wvCounted)return;
+    el._wvCounted=true;
+    var target=getTarget(el);
+    if(!target)return;
+    var cur=parseInt(el.textContent.replace(/[^0-9]/g,''),10)||0;
+    if(cur>0)return;
+    var raw=el.textContent||'';
+    var suffix=raw.replace(/[0-9\s]/g,'').trim();
+    var duration=1800;var t0=performance.now();
+    function step(now){
+      var p=Math.min((now-t0)/duration,1);
+      p=1-Math.pow(1-p,3);
+      el.textContent=Math.floor(target*p)+(suffix||'');
+      if(p<1)requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(entries){
+      entries.forEach(function(e){if(e.isIntersecting){animate(e.target);io.unobserve(e.target)}});
+    },{threshold:0.2});
+    els.forEach(function(el){io.observe(el)});
+  }else{
+    els.forEach(animate);
+  }
+})();
+</script>
+  <script>
+(function(){
+  if(window._wvLightbox)return;
+  window._wvLightbox=true;
+  var items=document.querySelectorAll('[data-src]');
+  var lbIds=['doc-lightbox','lightbox','image-lightbox','gallery-lightbox','portfolio-lightbox','photo-lightbox','cert-lightbox'];
+  var lb,lbImg,lbCap;
+  for(var k=0;k<lbIds.length;k++){lb=document.getElementById(lbIds[k]);if(lb)break;}
+  if(lb){
+    lbImg=lb.querySelector('img[id*="lb-img"],img[id*="lightbox-img"]');
+    lbCap=lb.querySelector('[id*="lb-caption"],[id*="lightbox-caption"]');
+    if(!lbImg)lbImg=lb.querySelector('img');
+    if(!lbCap)lbCap=lb.querySelector('p');
+  }
+  if(!lb&&!items.length)return;
+  if(!lb){
+    lb=document.createElement('div');lb.id='doc-lightbox';
+    lb.style.cssText='display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.92);align-items:center;justify-content:center;flex-direction:column;cursor:pointer;';
+    lb.innerHTML='<button id="wv-lb-close" style="position:absolute;top:20px;right:24px;background:rgba(255,255,255,0.15);border:none;border-radius:50%;width:44px;height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:10001;"><svg width=22 height=22 viewBox="0 0 24 24" fill=none stroke=white stroke-width=2.5 stroke-linecap=round><line x1=18 y1=6 x2=6 y2=18/><line x1=6 y1=6 x2=18 y2=18/></svg></button><div style="max-width:90vw;max-height:85vh;display:flex;flex-direction:column;align-items:center;gap:16px;" onclick="event.stopPropagation()"><img loading="lazy" id="lightbox-img" src="" alt="" style="max-width:100%;max-height:78vh;object-fit:contain;border-radius:12px;box-shadow:0 30px 80px rgba(0,0,0,0.7);"><p id="lightbox-caption" style="color:rgba(255,255,255,0.75);font-size:14px;text-align:center;max-width:600px;line-height:1.5;"></p></div>';
+    document.body.appendChild(lb);
+    lbImg=document.getElementById('lightbox-img');
+    lbCap=document.getElementById('lightbox-caption');
+  }
+  function resolveSrc(item){
+    var ds=item.getAttribute('data-src')||'';
+    var img=item.querySelector('img');
+    if(img&&img.src){
+      var iSrc=img.src;
+      var isUnsplash=ds.indexOf('unsplash.com')!==-1;
+      var imgIsCustom=iSrc.indexOf('/api/site-images/')!==-1||iSrc.indexOf('/site-images/')!==-1;
+      if(isUnsplash&&imgIsCustom)return iSrc;
+      if(img.src&&!ds)return iSrc;
+    }
+    return ds;
+  }
+  function openLb(src,cap){
+    if(lbImg)lbImg.src=src;
+    if(lbCap)lbCap.textContent=cap||'';
+    lb.style.display='flex';
+    document.body.style.overflow='hidden';
+  }
+  function closeLb(){
+    lb.style.display='none';
+    document.body.style.overflow='';
+    if(lbImg)lbImg.src='';
+  }
+  window.closeLightbox=function(e){if(e&&e.target===lb)closeLb()};
+  window.closeLightboxBtn=closeLb;
+  window.closeGalleryLightbox=function(e){if(!e||e.target===lb)closeLb()};
+  window.closeGalleryLightboxBtn=closeLb;
+  window.openGalleryLightbox=function(src,cap){try{var w=event&&event.currentTarget;if(w){var ci=w.querySelector('img');if(ci&&ci.src&&ci.src!==src)src=ci.src;}}catch(e){}openLb(src,cap)};
+  window.openLightbox=function(src,cap){try{var w=event&&event.currentTarget;if(w){var ci=w.querySelector('img');if(ci&&ci.src&&ci.src!==src)src=ci.src;}}catch(e){}openLb(src,cap)};
+  lb.addEventListener('click',function(e){if(e.target===lb)closeLb()});
+  var cb=lb.querySelector('button')||document.getElementById('wv-lb-close');
+  if(cb)cb.addEventListener('click',closeLb);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&lb.style.display==='flex')closeLb()});
+  items.forEach(function(item){
+    if(item._wvLb)return;item._wvLb=true;
+    item.style.cursor='pointer';
+    item.addEventListener('click',function(){openLb(resolveSrc(item),item.getAttribute('data-caption'))});
+  });
+})();
+</script>
+  <script>
+(function(){
+  var trackIds=['carousel-track','gallery-track','portfolio-track','slider-track','photo-track','cert-track','doc-track'];
+  var track;
+  for(var k=0;k<trackIds.length;k++){track=document.getElementById(trackIds[k]);if(track)break;}
+  if(!track||track._wvCar)return;
+  track._wvCar=true;
+  var prefix=track.id.replace('-track','');
+  var prev=document.getElementById(prefix+'-prev')||document.getElementById('carousel-prev');
+  var next=document.getElementById(prefix+'-next')||document.getElementById('carousel-next');
+  var dots=document.getElementById(prefix+'-dots')||document.getElementById('carousel-dots');
+  var items=Array.prototype.slice.call(track.children);
+  if(!items.length)return;
+  var idx=0;
+  track.style.transition=track.style.transition||'transform 0.5s ease-in-out';
+  var anc=track.parentElement;
+  while(anc&&anc.tagName!=='SECTION'&&anc.tagName!=='BODY'){
+    anc.style.maxWidth='100%';anc.style.overflow='hidden';
+    anc=anc.parentElement;
+  }
+  function gap(){return parseFloat(getComputedStyle(track).gap)||0}
+  function itemW(){var w=items[0].offsetWidth;return w?(w+gap()):200}
+  function visible(){return Math.max(1,Math.floor(track.parentElement.offsetWidth/itemW()))}
+  function maxIdx(){return Math.max(0,items.length-visible())}
+  function go(i){
+    idx=Math.max(0,Math.min(i,maxIdx()));
+    track.style.transform='translateX(-'+idx*itemW()+'px)';
+    if(dots){
+      var dd=dots.querySelectorAll('button');
+      dd.forEach(function(d,j){d.style.background=j===idx?'#3b82f6':'#d1d5db'});
+    }
+    if(prev)prev.style.opacity=idx<=0?'0.4':'1';
+    if(next)next.style.opacity=idx>=maxIdx()?'0.4':'1';
+  }
+  if(prev)prev.addEventListener('click',function(){go(idx-1)});
+  if(next)next.addEventListener('click',function(){go(idx+1)});
+  if(dots&&!dots.children.length){
+    var m=maxIdx()+1;
+    for(var i=0;i<m;i++){
+      var b=document.createElement('button');
+      b.style.cssText='width:8px;height:8px;border-radius:50%;border:none;padding:0;cursor:pointer;transition:background 0.2s;background:'+(i===0?'#3b82f6':'#d1d5db');
+      (function(j){b.addEventListener('click',function(){go(j)})})(i);
+      dots.appendChild(b);
+    }
+  }
+  var tx=0;
+  track.addEventListener('touchstart',function(e){tx=e.touches[0].clientX},{passive:true});
+  track.addEventListener('touchend',function(e){
+    var dx=e.changedTouches[0].clientX-tx;
+    if(Math.abs(dx)>40)go(idx+(dx<0?1:-1));
+  },{passive:true});
+  var mx=0,dragging=false;
+  track.parentElement.style.cursor='grab';
+  track.parentElement.addEventListener('mousedown',function(e){mx=e.clientX;dragging=true;track.parentElement.style.cursor='grabbing';track.style.transition='none';e.preventDefault()});
+  document.addEventListener('mousemove',function(e){if(!dragging)return;var dx=e.clientX-mx;track.style.transform='translateX('+(-idx*itemW()+dx)+'px)'});
+  document.addEventListener('mouseup',function(e){if(!dragging)return;dragging=false;track.parentElement.style.cursor='grab';track.style.transition='transform 0.5s ease-in-out';var dx=e.clientX-mx;if(Math.abs(dx)>40)go(idx+(dx<0?1:-1));else go(idx)});
+  window.addEventListener('resize',function(){go(idx)});
+  go(0);
+})();
+</script>
+  <script>
+(function(){
+  if(window._wvFaq)return;
+  var triggers=document.querySelectorAll('.faq-trigger,.faq-question');
+  if(!triggers.length)return;
+  window._wvFaq=true;
+  // Clone triggers to strip ALL prior event listeners and inline onclick
+  triggers.forEach(function(btn){
+    btn.removeAttribute('onclick');
+    var clone=btn.cloneNode(true);
+    btn.parentNode.replaceChild(clone,btn);
+  });
+  // Re-query after cloning
+  triggers=document.querySelectorAll('.faq-trigger,.faq-question');
+  // Detect if CSS handles visibility via display:none + .open class
+  var testAns=document.querySelector('.faq-answer,.faq-content');
+  var useCss=false;
+  if(testAns){
+    var cs=window.getComputedStyle(testAns);
+    if(cs.display==='none')useCss=true;
+  }
+  triggers.forEach(function(btn){
+    var item=btn.closest('.faq-item')||btn.parentElement;
+    var answer=item.querySelector('.faq-answer,.faq-content');
+    if(!answer)return;
+    if(!useCss&&!answer._wvInit){
+      answer._wvInit=true;
+      answer.style.maxHeight='0';
+      answer.style.overflow='hidden';
+      answer.style.transition='max-height 0.3s ease';
+    }
+    btn.addEventListener('click',function(e){
+      if(useCss){
+        var isOpen=answer.classList.contains('open');
+        triggers.forEach(function(t){
+          var it=t.closest('.faq-item')||t.parentElement;
+          var a=it.querySelector('.faq-answer,.faq-content');
+          if(a)a.classList.remove('open');
+          var ic=t.querySelector('.faq-icon,svg.lucide-chevron-down');
+          if(ic){ic.style.transition='transform 0.3s ease';ic.style.transform='rotate(0deg)';}
+        });
+        if(!isOpen){
+          answer.classList.add('open');
+          var icon=btn.querySelector('.faq-icon,svg.lucide-chevron-down');
+          if(icon){icon.style.transition='transform 0.3s ease';icon.style.transform='rotate(180deg)';}
+        }
+      }else{
+        var open=answer.style.maxHeight!=='0px'&&answer.style.maxHeight!=='0';
+        triggers.forEach(function(t){
+          var it=t.closest('.faq-item')||t.parentElement;
+          var a=it.querySelector('.faq-answer,.faq-content');
+          if(a)a.style.maxHeight='0';
+          it.classList.remove('active');
+          var ic=t.querySelector('.faq-icon,svg.lucide-chevron-down');
+          if(ic){ic.style.transition='transform 0.3s ease';ic.style.transform='rotate(0deg)';}
+        });
+        if(!open){
+          answer.style.maxHeight=answer.scrollHeight+'px';
+          item.classList.add('active');
+          var icon=btn.querySelector('.faq-icon,svg.lucide-chevron-down');
+          if(icon){icon.style.transition='transform 0.3s ease';icon.style.transform='rotate(45deg)';}
+        }
+      }
+    });
+  });
+})();
+</script>
+  <script>
+(function(){
+  var els=[];
+  document.querySelectorAll('[class*="fade-"]').forEach(function(el){
+    var cs=window.getComputedStyle(el);
+    if(cs.opacity==='0'||parseFloat(cs.opacity)<0.1)els.push(el);
+  });
+  if(!els.length)return;
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target)}
+      });
+    },{threshold:0.1});
+    els.forEach(function(el){io.observe(el)});
+  }else{
+    els.forEach(function(el){el.classList.add('visible')});
+  }
+  setTimeout(function(){
+    document.querySelectorAll('[class*="fade-"]').forEach(function(el){
+      var cs=window.getComputedStyle(el);
+      if((cs.opacity==='0'||parseFloat(cs.opacity)<0.1)&&!el.classList.contains('visible'))el.classList.add('visible');
+    });
+  },3000);
+})();
+</script>
+  <script>
+(function(){
+  var h=document.querySelector('header');
+  if(!h)return;
+  var i,c,sp;
+  // --- Scroll state: toggle .wvibe-scrolled for header readability ---
+  var onScroll=function(){
+    if(window.scrollY>60)h.classList.add('wvibe-scrolled');
+    else h.classList.remove('wvibe-scrolled');
+  };
+  window.addEventListener('scroll',onScroll,{passive:true});
+  onScroll();
+  // --- Auto-fix: push non-section content below fixed header ---
+  var cs=window.getComputedStyle(h);
+  if(cs.position==='fixed'||cs.position==='sticky'){
+    var nxt=h.nextElementSibling;
+    while(nxt&&nxt.tagName.toLowerCase()==='script')nxt=nxt.nextElementSibling;
+    if(nxt&&nxt.tagName.toLowerCase()!=='section'){
+      nxt.style.paddingTop=h.offsetHeight+'px';
+    }
+  }
+  // --- Burger menu ---
+  var btns=h.querySelectorAll('button'),btn=null;
+  for(i=0;i<btns.length;i++){
+    c=btns[i].className||'';
+    if(c.indexOf('lg:hidden')>-1||c.indexOf('md:hidden')>-1){btn=btns[i];break}
+  }
+  if(!btn)return;
+  var menu=h.querySelector('#mobile-menu')||h.querySelector('#mobile-nav');
+  if(!menu){
+    var els=h.querySelectorAll('div,nav');
+    for(i=0;i<els.length;i++){
+      c=els[i].className||'';sp=' '+c+' ';
+      if(sp.indexOf(' hidden ')>-1&&(c.indexOf('lg:hidden')>-1||c.indexOf('md:hidden')>-1)){
+        menu=els[i];break;
+      }
+    }
+  }
+  if(!menu)return;
+  var nb=btn.cloneNode(true);
+  nb.removeAttribute('onclick');
+  btn.parentNode.replaceChild(nb,btn);
+  nb.addEventListener('click',function(e){
+    e.stopPropagation();menu.classList.toggle('hidden');
+  });
+  var links=menu.querySelectorAll('a');
+  for(i=0;i<links.length;i++){
+    links[i].addEventListener('click',function(){menu.classList.add('hidden')});
+  }
+  document.addEventListener('click',function(e){
+    if(!menu.classList.contains('hidden')&&!h.contains(e.target))menu.classList.add('hidden');
+  });
+})();
+</script>
+  <script>
+(function(){
+  if(typeof lucide!=='undefined'&&lucide.createIcons){
+    try{lucide.createIcons()}catch(e){}
+  }
+})();
+</script>
+  
+</body>
+</html>
